@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Crónicas de Palenque — Sogno Studios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Eagle+Lake&family=Patrick+Hand&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        terracota: { 50:'#fdf6f3', 100:'#fbece6', 500:'#BF5A36', 600:'#A44525' },
+                        selva: { 50:'#f1f7f4', 800:'#1F4A38', 900:'#132E22' },
+                        arena: '#FAF6EE'
+                    },
+                    fontFamily: {
+                        serif: ['"Eagle Lake"', 'serif'],
+                        sans: ['"Patrick Hand"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            -webkit-text-size-adjust: 100%;
+            touch-action: manipulation;
+            background: #060304;
+            margin: 0; padding: 0;
+        }
+
+        /* =====================================================
+           FONDO GLOBAL: MALLA DE GRADIENTE ANIMADA
+           ===================================================== */
+        .scene-bg {
+            position: fixed; inset: 0; z-index: 0;
+            background: #060304;
+            overflow: hidden;
+        }
+        .scene-bg::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: 
+                radial-gradient(ellipse 80% 60% at 15% 20%, rgba(191,90,54,0.22) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 85% 80%, rgba(31,74,56,0.28) 0%, transparent 55%),
+                radial-gradient(ellipse 50% 40% at 50% 50%, rgba(255,145,0,0.06) 0%, transparent 70%);
+            animation: bgShift 18s ease-in-out infinite alternate;
+        }
+        .scene-bg::after {
+            content: '';
+            position: absolute; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+            opacity: 0.025;
+            mix-blend-mode: overlay;
+        }
+        @keyframes bgShift {
+            0%   { transform: scale(1)    rotate(0deg); }
+            50%  { transform: scale(1.08) rotate(1deg); }
+            100% { transform: scale(0.97) rotate(-1deg); }
+        }
+
+        /* =====================================================
+           GLASSMORPHISM PREMIUM — PANEL PRINCIPAL
+           ===================================================== */
+        .glass-panel {
+            background: rgba(12, 7, 5, 0.72);
+            backdrop-filter: blur(40px) saturate(160%);
+            -webkit-backdrop-filter: blur(40px) saturate(160%);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-top: 1px solid rgba(255,255,255,0.15);
+            border-left: 1px solid rgba(255,255,255,0.12);
+            box-shadow:
+                0 0 0 1px rgba(0,0,0,0.6),
+                0 40px 80px rgba(0,0,0,0.85),
+                inset 0 1px 0 rgba(255,255,255,0.12),
+                inset 0 0 60px rgba(0,0,0,0.3);
+            border-radius: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Reflejo sutil de luz en la esquina superior */
+        .glass-panel::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18) 30%, rgba(255,180,80,0.25) 60%, transparent);
+            pointer-events: none; z-index: 1;
+        }
+
+        /* =====================================================
+           BLOBS DE COLOR ANIMADOS (Las "manchas" detrás del vidrio)
+           ===================================================== */
+        .blob-container {
+            position: absolute; inset: -60px;
+            pointer-events: none; z-index: 0;
+            overflow: hidden;
+        }
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(55px);
+            mix-blend-mode: screen;
+            will-change: transform, opacity;
+        }
+        /* Blobs panel izquierdo: fuego y ámbar */
+        .blob-fire-1 {
+            width: 55%; height: 55%;
+            top: -10%; left: -15%;
+            background: radial-gradient(circle, rgba(255,80,0,0.65) 0%, rgba(255,145,0,0.3) 50%, transparent 75%);
+            animation: blobDrift1 14s ease-in-out infinite alternate;
+        }
+        .blob-fire-2 {
+            width: 45%; height: 45%;
+            bottom: 0%; right: -10%;
+            background: radial-gradient(circle, rgba(191,90,54,0.55) 0%, rgba(220,50,0,0.25) 55%, transparent 75%);
+            animation: blobDrift2 18s ease-in-out infinite alternate;
+        }
+        .blob-fire-3 {
+            width: 30%; height: 30%;
+            top: 45%; left: 35%;
+            background: radial-gradient(circle, rgba(255,200,50,0.35) 0%, transparent 70%);
+            animation: blobDrift3 10s ease-in-out infinite alternate;
+        }
+        /* Blobs panel derecho: selva y esmeralda */
+        .blob-selva-1 {
+            width: 60%; height: 55%;
+            top: -20%; right: -20%;
+            background: radial-gradient(circle, rgba(20,110,70,0.55) 0%, rgba(16,185,129,0.2) 50%, transparent 75%);
+            animation: blobDrift2 16s ease-in-out infinite alternate;
+        }
+        .blob-selva-2 {
+            width: 40%; height: 40%;
+            bottom: -5%; left: -10%;
+            background: radial-gradient(circle, rgba(31,74,56,0.65) 0%, rgba(6,140,80,0.3) 55%, transparent 75%);
+            animation: blobDrift1 20s ease-in-out infinite alternate;
+        }
+        .blob-selva-3 {
+            width: 25%; height: 25%;
+            top: 40%; left: 30%;
+            background: radial-gradient(circle, rgba(52,211,153,0.3) 0%, transparent 70%);
+            animation: blobDrift3 12s ease-in-out infinite alternate;
+        }
+
+        @keyframes blobDrift1 {
+            0%   { transform: translate(0, 0) scale(1); opacity: 0.8; }
+            33%  { transform: translate(8%, 12%) scale(1.1); opacity: 0.95; }
+            66%  { transform: translate(-5%, 6%) scale(0.95); opacity: 0.7; }
+            100% { transform: translate(12%, -8%) scale(1.05); opacity: 0.85; }
+        }
+        @keyframes blobDrift2 {
+            0%   { transform: translate(0, 0) scale(1); opacity: 0.75; }
+            40%  { transform: translate(-10%, -8%) scale(1.08); opacity: 0.9; }
+            100% { transform: translate(6%, 14%) scale(0.92); opacity: 0.8; }
+        }
+        @keyframes blobDrift3 {
+            0%   { transform: translate(0, 0) scale(0.9); opacity: 0.5; }
+            50%  { transform: translate(-15%, 10%) scale(1.15); opacity: 0.7; }
+            100% { transform: translate(10%, -12%) scale(0.95); opacity: 0.55; }
+        }
+
+        /* =====================================================
+           BORDE LUMINOSO (RIM GLOW) REDISEÑADO
+           ===================================================== */
+        .rim-wrapper {
+            position: relative;
+        }
+        .rim-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 30px;
+            background: linear-gradient(135deg,
+                rgba(255,110,20,0.7) 0%,
+                rgba(255,80,0,0.4) 25%,
+                rgba(191,90,54,0.2) 50%,
+                rgba(255,145,0,0.5) 75%,
+                rgba(255,60,0,0.7) 100%
+            );
+            filter: blur(8px);
+            opacity: 0.6;
+            z-index: -1;
+            animation: rimPulse 5s ease-in-out infinite alternate;
+        }
+        .rim-wrapper-selva::after {
+            background: linear-gradient(135deg,
+                rgba(16,185,129,0.5) 0%,
+                rgba(31,74,56,0.3) 25%,
+                rgba(6,140,80,0.2) 50%,
+                rgba(52,211,153,0.45) 75%,
+                rgba(10,120,60,0.5) 100%
+            );
+        }
+        @keyframes rimPulse {
+            0%   { opacity: 0.5; filter: blur(8px);  }
+            100% { opacity: 0.75; filter: blur(12px); }
+        }
+
+        /* =====================================================
+           MICRO-TARJETAS INTERNAS
+           ===================================================== */
+        .micro-card {
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-top: 1px solid rgba(255,255,255,0.12);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+            position: relative;
+            overflow: hidden;
+        }
+        .micro-card::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .micro-card:hover {
+            background: rgba(255,255,255,0.055);
+            border-color: rgba(255,145,0,0.35);
+            box-shadow: 0 0 20px rgba(255,100,0,0.15), inset 0 1px 0 rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+
+        /* =====================================================
+           DIAPOSITIVAS
+           ===================================================== */
+        .slide-transition { transition: opacity 0.38s ease, transform 0.38s ease; }
+        .slide-hidden { opacity:0; transform:translateX(18px); pointer-events:none; position:absolute; }
+        .slide-active  { opacity:1; transform:translateX(0);    pointer-events:auto; position:relative; }
+
+        /* =====================================================
+           CHAT
+           ===================================================== */
+        #chat-history { -webkit-overflow-scrolling: touch; }
+        #chat-history::-webkit-scrollbar { width: 4px; }
+        #chat-history::-webkit-scrollbar-track { background: transparent; }
+        #chat-history::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+
+        /* =====================================================
+           TABS CON INDICADOR DESLIZANTE
+           ===================================================== */
+        .tab-bar { position: relative; }
+        .tab-indicator {
+            position: absolute;
+            bottom: 0; height: 2px;
+            background: #BF5A36;
+            border-radius: 2px;
+            transition: left 0.3s cubic-bezier(0.4,0,0.2,1), width 0.3s cubic-bezier(0.4,0,0.2,1);
+            box-shadow: 0 0 10px rgba(191,90,54,0.7);
+        }
+
+        /* =====================================================
+           TAMBORES
+           ===================================================== */
+        @keyframes drumRipple {
+            0%   { transform: scale(0.85); opacity: 0.85; }
+            100% { transform: scale(1.7);  opacity: 0; }
+        }
+        .drum-ripple-anim { animation: drumRipple 0.45s cubic-bezier(0.1,0.8,0.3,1) forwards; }
+
+        /* =====================================================
+           PARTÍCULAS CANVAS
+           ===================================================== */
+        #ambient-particles { position:fixed; inset:0; pointer-events:none; z-index:5; }
+
+        /* =====================================================
+           BOTONES
+           ===================================================== */
+        .btn-glass {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-top: 1px solid rgba(255,255,255,0.18);
+            backdrop-filter: blur(10px);
+            border-radius: 14px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .btn-glass:hover {
+            background: rgba(255,255,255,0.09);
+            border-color: rgba(255,145,0,0.35);
+            box-shadow: 0 0 15px rgba(255,100,0,0.12);
+        }
+        .btn-glass:active { transform: scale(0.94); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #BF5A36 0%, #A44525 100%);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-top: 1px solid rgba(255,255,255,0.3);
+            box-shadow: 0 4px 20px rgba(191,90,54,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+            border-radius: 14px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #cf6a46 0%, #b45535 100%);
+            box-shadow: 0 6px 28px rgba(191,90,54,0.55);
+            transform: translateY(-1px);
+        }
+        .btn-primary:active { transform: scale(0.95) translateY(0); }
+
+        /* =====================================================
+           INPUT
+           ==================================================== */
+        .glass-input {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 14px;
+            color: #e5e5e5;
+            transition: all 0.2s ease;
+        }
+        .glass-input:focus {
+            outline: none;
+            background: rgba(255,255,255,0.07);
+            border-color: rgba(191,90,54,0.55);
+            box-shadow: 0 0 0 3px rgba(191,90,54,0.12);
+        }
+        .glass-input::placeholder { color: #5a5046; }
+
+        /* =====================================================
+           SCROLLBAR GLOBAL
+           ===================================================== */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.07); border-radius: 3px; }
+
+        button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+
+        /* =====================================================
+           BADGE
+           ===================================================== */
+        .badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 10px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.07em;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(6px);
+        }
+
+        /* Header blur */
+        .app-header {
+            background: rgba(6,3,4,0.65);
+            backdrop-filter: blur(20px) saturate(140%);
+            -webkit-backdrop-filter: blur(20px) saturate(140%);
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            box-shadow: 0 1px 0 rgba(255,255,255,0.04), 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        /* Separador con brillo */
+        .divider-glow {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1) 30%, rgba(255,145,0,0.2) 60%, transparent);
+        }
+
+        /* Timeline card */
+        .timeline-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-top: 1px solid rgba(255,255,255,0.12);
+            border-radius: 18px;
+            overflow: hidden;
+            position: relative;
+        }
+        .timeline-card-game {
+            border-color: rgba(16,185,129,0.15);
+            border-top-color: rgba(16,185,129,0.25);
+            background: rgba(16,185,129,0.04);
+        }
+        .timeline-card::before {
+            content:''; position:absolute; top:0; left:0; right:0; height:1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15) 50%, transparent);
+        }
+        .timeline-card-game::before {
+            background: linear-gradient(90deg, transparent, rgba(16,185,129,0.3) 50%, transparent);
+        }
+
+        /* Entrada de mensajes del chat */
+        .chat-bubble-user {
+            background: rgba(191,90,54,0.12);
+            border: 1px solid rgba(191,90,54,0.2);
+            border-radius: 18px 18px 4px 18px;
+        }
+        .chat-bubble-abuela {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 4px 18px 18px 18px;
+        }
+
+        /* Status dot */
+        .status-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 8px rgba(52,211,153,0.8);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,100% { opacity:1; transform:scale(1); }
+            50%      { opacity:0.5; transform:scale(0.8); }
+        }
+
+        /* Dot slides */
+        .slide-dot-active { background: #BF5A36; box-shadow: 0 0 8px rgba(191,90,54,0.7); }
+        .slide-dot-inactive { background: rgba(255,255,255,0.12); }
+
+        /* Tambor mejorado */
+        .drum-outer {
+            border-radius: 50%;
+            display:flex; align-items:center; justify-content:center;
+            position:relative; cursor:pointer;
+            transition: transform 0.12s ease, box-shadow 0.2s ease;
+            user-select: none;
+        }
+        .drum-outer:hover { transform: scale(1.06); }
+        .drum-outer:active { transform: scale(0.93); }
+
+        /* Shimmer animation for cards */
+        @keyframes shimmerSlide {
+            0%   { transform: translateX(-100%) rotate(15deg); }
+            100% { transform: translateX(300%) rotate(15deg); }
+        }
+        .shimmer-card {
+            overflow: hidden;
+        }
+        .shimmer-card::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 30%; height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+            transform: rotate(15deg) translateX(-100%);
+            animation: shimmerSlide 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="text-stone-100 font-sans min-h-screen flex flex-col antialiased selection:bg-terracota-500 selection:text-white overflow-x-hidden">
+
+    <!-- FONDO GLOBAL -->
+    <div class="scene-bg"></div>
+
+    <!-- CANVAS DE PARTÍCULAS -->
+    <canvas id="ambient-particles"></canvas>
+
+    <!-- ============================================================
+         HEADER COMPACTO (Pequeño y con distribución horizontal optimizada)
+         ============================================================ -->
+    <header class="app-header sticky top-0 z-50 px-4 md:px-6 py-2 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <!-- Contenedor del logotipo refinado para una cabecera más pequeña, tamaño h-11 con ancho adaptable de w-[125px] -->
+            <div class="w-[125px] h-11 shrink-0 flex items-center justify-center">
+                <img src="https://i.ibb.co/d4drX4PB/IMG-9552-1.png" alt="Sogno Studios" class="w-full h-full object-contain filter drop-shadow-[0_0_12px_rgba(255,100,0,0.65)]">
+            </div>
+            <!-- Integración horizontal perfecta aprovechando el espacio libre de la derecha -->
+            <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-2.5">
+                <h1 class="font-extrabold text-sm md:text-base tracking-wider bg-gradient-to-r from-yellow-400 via-orange-500 to-terracota-500 bg-clip-text text-transparent font-sans leading-none">
+                    CRÓNICAS DE PALENQUE
+                </h1>
+                <span class="text-[10px] text-stone-500 tracking-wider uppercase font-bold font-sans mt-1 sm:mt-0">
+                    · Sogno Studios · 2026
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================
+         LAYOUT PRINCIPAL
+         ============================================================ -->
+    <main class="flex-grow grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 md:p-5 max-w-7xl mx-auto w-full z-10 relative">
+
+        <!-- ====================================================
+             COLUMNA IZQUIERDA: PITCH DECK (7 cols)
+             ==================================================== -->
+        <div class="lg:col-span-7 rim-wrapper">
+            <div class="glass-panel shimmer-card min-h-[600px] flex flex-col">
+                <!-- Blobs de color (fuego) -->
+                <div class="blob-container" style="border-radius:28px; overflow:hidden;">
+                    <div class="blob blob-fire-1"></div>
+                    <div class="blob blob-fire-2"></div>
+                    <div class="blob blob-fire-3"></div>
+                </div>
+
+                <!-- Cabecera del deck -->
+                <div class="relative z-10 flex justify-between items-center px-6 pt-5 pb-4">
+                    <div class="flex items-center gap-3">
+                        <!-- Logotipo anterior (Zorrito místico rosa de Sogno Studios) colocado al lado del texto místico con sutil glow -->
+                        <div class="w-8 h-8 shrink-0 flex items-center justify-center">
+                            <img src="https://i.ibb.co/j9yxJV9h/IMG-9550.png" alt="Sogno Studios Mini" class="w-full h-full object-contain filter drop-shadow-[0_0_8px_rgba(255,100,0,0.55)]">
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="status-dot"></span>
+                            <span class="text-[10px] uppercase font-bold text-terracota-500 tracking-widest font-sans">Instalación VR · Experiencia Interactiva</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-1.5" id="slide-dots"></div>
+                </div>
+                <div class="divider-glow mx-6"></div>
+
+                <!-- Área de diapositivas -->
+                <div class="relative z-10 flex-grow flex flex-col justify-center px-6 py-4 overflow-hidden" id="deck-wrapper">
+
+                    <!-- Slide 0: Portada (Limpia sin las tarjetas de etiquetas a petición) -->
+                    <div class="slide-content slide-transition slide-active" id="slide-0">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+                            <div class="space-y-4">
+                                <span class="badge" style="background:rgba(255,145,0,0.1);color:#f59e0b;">
+                                    <i class="fa-solid fa-vr-cardboard text-[9px]"></i> Realidad Virtual · 2026
+                                </span>
+                                <h2 class="text-4xl md:text-5xl font-bold font-serif text-amber-400 leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">Crónicas<br>de Palenque</h2>
+                                <p class="text-terracota-500 font-bold tracking-wide text-sm uppercase font-sans">El primer pueblo libre de América</p>
+                                <p class="text-stone-300 text-base md:text-lg leading-relaxed font-sans">
+                                    Un proyecto de <strong class="text-stone-200">Sogno Studios</strong> que te lleva a revivir la historia del primer pueblo libre de américa, título que ostenta San Basilio de Palenque, a 50 kilómetros al sureste de Cartagena. Este videojuego con cinemáticas 2D combina hechos reales con fantasía para sanar la brecha de la memoria sobre la abolición de la esclavitud.
+                                </p>
+                            </div>
+                            <!-- Ajustado a proporción de Aspecto 3:4 en móviles y auto-responsivo en pantallas grandes, con overflow-hidden para respetar bordes redondeados -->
+                            <div class="w-full max-w-[280px] sm:max-w-[320px] mx-auto aspect-[3/4] md:w-full md:max-w-none md:h-64 rounded-2xl border border-white/10 shadow-2xl relative group flex items-center justify-center overflow-hidden">
+                                <!-- Configurado con object-cover y object-top para enfocar y mostrar la parte superior donde está el título del boceto sin recortes de texto -->
+                                <img src="https://i.ibb.co/HfsvXc9Q/Captura-de-pantalla-2026-05-23-013333.png"
+                                     alt="Atmósfera mística de Crónicas de Palenque" class="w-full h-full object-cover object-top rounded-2xl transition-transform duration-500 group-hover:scale-102 opacity-90 animate-fade-in" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 1: El Hito Olvidado -->
+                    <div class="slide-content slide-transition slide-hidden" id="slide-1">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+                            <div class="space-y-4">
+                                <span class="badge" style="background:rgba(191,90,54,0.12);color:#BF5A36;">El Origen Histórico</span>
+                                <h2 class="text-3xl md:text-4xl font-bold font-serif text-amber-400 leading-tight">El Hito Olvidado</h2>
+                                <div class="timeline-card p-4 relative overflow-hidden">
+                                    <p class="text-stone-200 text-base md:text-lg font-sans leading-relaxed italic">
+                                        "¿Por qué se habla tan poco de San Basilio de Palenque si fue el primer pueblo libre de América?"
+                                    </p>
+                                    <div class="absolute left-0 top-0 bottom-0 w-1 rounded-l-full" style="background: linear-gradient(to bottom, #BF5A36, #f59e0b);"></div>
+                                </div>
+                                <p class="text-stone-300 text-base md:text-lg leading-relaxed font-sans">
+                                    A pesar del impacto que marcó la resistencia liderada por <strong class="text-amber-400">Benkos Biohó</strong> a inicios del siglo XVII, esta comunidad sigue estando poco difundida en los relatos culturales contemporáneos.
+                                </p>
+                            </div>
+                            <div class="w-full h-44 md:h-64 rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative group bg-stone-950">
+                                <img src="https://i.ibb.co/Mkcs8RLc/Captura-de-pantalla-2026-05-19-164958.png"
+                                     alt="Interior colonial" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-70" loading="lazy">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent flex items-end p-3">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-stone-400 font-sans flex items-center gap-1">
+                                        <i class="fa-solid fa-gamepad text-terracota-500"></i> Interior de la Mansión
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 2: Lumbala -->
+                    <div class="slide-content slide-transition slide-hidden" id="slide-2">
+                        <div class="max-w-2xl mx-auto space-y-4">
+                            <span class="badge" style="background:rgba(31,74,56,0.4);color:#34d399;">La Protagonista</span>
+                            <h2 class="text-3xl md:text-4xl font-bold font-serif text-amber-400 leading-tight">Lumbala</h2>
+                            <p class="text-stone-300 text-base md:text-lg leading-relaxed font-sans">
+                                Una niña afrodescendiente albina vendida como un objeto exótico a un noble español en Cartagena de Indias. Su condición de albinismo explora la doble marginalización por raza y diferencia física.
+                            </p>
+                            <div class="micro-card p-4 text-sm text-stone-200 font-sans leading-relaxed">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style="background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.2);">
+                                        <i class="fa-solid fa-palette text-amber-400 text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-stone-400 mb-1 uppercase tracking-wider font-bold">Inspiración Artística</p>
+                                        <p class="text-stone-300 text-base">Paralelismos visuales con <em class="text-stone-200">La Princesa Mononoke</em> y los paisajes de <em class="text-stone-200">Zelda: Breath of the Wild</em>.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 3: La Madre Protectora -->
+                    <div class="slide-content slide-transition slide-hidden" id="slide-3">
+                        <div class="max-w-2xl mx-auto space-y-4">
+                            <span class="badge" style="background:rgba(245,158,11,0.1);color:#f59e0b;">El Rescate</span>
+                            <h2 class="text-3xl md:text-4xl font-bold font-serif text-amber-400 leading-tight">La madre protectora</h2>
+                            <p class="text-stone-300 text-base md:text-lg leading-relaxed font-sans">
+                                Del encierro colonial durante un año, Lumbala usa la distracción del ataque de la madre como escape.
+                            </p>
+                            <div class="micro-card p-4">
+                                <p class="text-emerald-400 text-base md:text-lg font-semibold leading-relaxed font-sans">
+                                    En medio de la demolición provocada por la colosal madre para recuperar su descendencia, Lumbala decide no irse sin sacar los huevos de Titanoboa del derrumbe inminente.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 4: Crianza y Alianza -->
+                    <div class="slide-content slide-transition slide-hidden" id="slide-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+                            <div class="space-y-3">
+                                <span class="badge" style="background:rgba(31,74,56,0.4);color:#34d399;">Vínculo Ancestral</span>
+                                <h2 class="text-4xl font-bold font-serif text-amber-400 leading-tight">Crianza y alianza</h2>
+                                <p class="text-stone-300 text-base md:text-lg leading-relaxed font-sans">
+                                    Tras 9 años junto a la madre en el bosque, Lumbala atestigua la huida cimarrona acechada por un pavoroso incendio forestal.
+                                </p>
+                            </div>
+                            <div class="w-full h-44 md:h-64 rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative group bg-stone-950">
+                                <img src="https://i.ibb.co/tMgsyzBf/Captura-de-pantalla-2026-05-19-165728.png"
+                                     alt="Dosel selvático" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-80" loading="lazy">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent flex items-end p-3">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-stone-400 font-sans flex items-center gap-1">
+                                        <i class="fa-solid fa-gamepad text-terracota-500"></i> El Dosel del Monte
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 5: La Liberación -->
+                    <div class="slide-content slide-transition slide-hidden" id="slide-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+                            <div class="space-y-3">
+                                <span class="badge" style="background:rgba(239,68,68,0.1);color:#f87171;">Combate y Libertad</span>
+                                <h2 class="text-4xl font-bold font-serif text-amber-400 leading-tight">La liberación</h2>
+                                <p class="text-stone-300 text-base md:text-lg leading-relaxed font-sans">
+                                    Gameplay de lucha, asalta los campamentos, mata a los usurpadores, recupera las llaves y abre las celdas para sacar a los encarcelados.
+                                </p>
+                                <blockquote class="text-terracota-500 text-base md:text-lg font-semibold font-sans italic border-l-2 border-terracota-500/50 pl-3">
+                                    "La llamaron Lumbala, 'la luz del pueblo'."
+                                </blockquote>
+                            </div>
+                            <div class="w-full h-44 md:h-64 rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative group bg-stone-950">
+                                <img src="https://i.ibb.co/zhmGwBsW/finalll.png"
+                                     alt="Asalto bosque" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-80" loading="lazy">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent flex items-end p-3">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-stone-400 font-sans flex items-center gap-1">
+                                        <i class="fa-solid fa-gamepad text-terracota-500"></i> Capturado del motor del juego
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 6: Diseño VR -->
+                    <div class="slide-content slide-transition slide-hidden" id="slide-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                            <div class="md:col-span-2 space-y-3">
+                                <span class="badge" style="background:rgba(96,165,250,0.1);color:#93c5fd;">Inmersión Sensorial</span>
+                                <h2 class="text-3xl md:text-4xl font-bold font-serif text-amber-400 leading-tight">Design e Inmersión VR</h2>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <div class="micro-card p-4">
+                                        <h4 class="text-emerald-400 text-base md:text-lg font-bold uppercase flex items-center gap-2 mb-1.5 font-sans">
+                                            <i class="fa-solid fa-ear-listen"></i> Audio 3D Posicional
+                                        </h4>
+                                        <p class="text-stone-350 text-sm md:text-base leading-relaxed font-sans">Binaural con oclusión acústica interactiva.</p>
+                                    </div>
+                                    <div class="micro-card p-4">
+                                        <h4 class="text-amber-500 text-base md:text-lg font-bold uppercase flex items-center gap-2 mb-1.5 font-sans">
+                                            <i class="fa-solid fa-wand-magic-sparkles"></i> Ecosistema Vivo
+                                        </h4>
+                                        <p class="text-stone-350 text-sm md:text-base leading-relaxed font-sans">Partículas, iluminación volumétrica, destrucción.</p>
+                                    </div>
+                                    <div class="micro-card p-4">
+                                        <h4 class="text-terracota-500 text-base md:text-lg font-bold uppercase flex items-center gap-2 mb-1.5 font-sans">
+                                            <i class="fa-solid fa-microphone-lines"></i> El Valor del Silencio
+                                        </h4>
+                                        <p class="text-stone-350 text-sm md:text-base leading-relaxed font-sans">Micrófono detecta tu respiración real para sigilo.</p>
+                                    </div>
+                                    <div class="micro-card p-4">
+                                        <h4 class="text-blue-400 text-base md:text-lg font-bold uppercase flex items-center gap-2 mb-1.5 font-sans">
+                                            <i class="fa-solid fa-person-walking"></i> Movimiento Cómodo
+                                        </h4>
+                                        <p class="text-stone-350 text-sm md:text-base leading-relaxed font-sans">Locomoción híbrida con viñeteado anti-mareos.</p>
+                                    </div>
+                                    <div class="micro-card p-4">
+                                        <h4 class="text-purple-400 text-base md:text-lg font-bold uppercase flex items-center gap-2 mb-1.5 font-sans">
+                                            <i class="fa-solid fa-microchip"></i> Optimización Quest 2
+                                        </h4>
+                                        <p class="text-stone-350 text-sm md:text-base leading-relaxed font-sans">Follaje geométrico de bajo poligonaje.</p>
+                                    </div>
+                                    <div class="micro-card p-4">
+                                        <h4 class="text-red-400 text-base md:text-lg font-bold uppercase flex items-center gap-2 mb-1.5 font-sans">
+                                            <!-- Ícono de Espada de Alta Fidelidad inyectado como SVG que simula estilo FontAwesome -->
+                                            <svg class="w-5 h-5 text-red-400 shrink-0 inline-block self-center" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.5 17.5L3 6V3h3l11.5 11.5" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 19l6-6" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 16l4 4" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21l2-2" />
+                                            </svg>
+                                            Físicas de Combate
+                                        </h4>
+                                        <p class="text-stone-350 text-sm md:text-base leading-relaxed font-sans">Escala, tensa el arco, fuerza cerrojos.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="w-full h-40 md:h-full rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative group bg-stone-950 self-center">
+                                <img src="https://i.ibb.co/xK2Kbj6s/Captura-de-pantalla-2026-05-26-125717.png"
+                                     alt="Técnico" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-80" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Controles de diapositivas -->
+                <div class="relative z-10 px-6 pb-5 pt-4">
+                    <div class="divider-glow mb-4"></div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <button id="speaker-btn" onclick="simulateNarrador()" class="btn-glass w-9 h-9 text-emerald-400" title="Narrar">
+                                <i class="fa-solid fa-volume-high text-xs" id="volume-icon"></i>
+                            </button>
+                            <span id="voice-toast" class="hidden text-xs bg-emerald-950/70 text-emerald-400 px-3 py-1.5 rounded-xl items-center gap-1.5 border border-emerald-900/40 font-sans">
+                                <i class="fa-solid fa-circle-play animate-pulse text-[10px]"></i> Narrando...
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="prevSlide()" class="btn-glass w-9 h-9 text-stone-300">
+                                <i class="fa-solid fa-chevron-left text-xs"></i>
+                            </button>
+                            <span class="text-sm font-mono text-stone-400 w-12 text-center font-sans" id="slide-indicator">01 / 07</span>
+                            <button onclick="nextSlide()" class="btn-glass w-9 h-9 text-stone-300">
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====================================================
+             COLUMNA DERECHA: SUITE INTERACTIVA (5 cols)
+             ==================================================== -->
+        <div class="lg:col-span-5 rim-wrapper rim-wrapper-selva">
+            <div class="glass-panel flex flex-col min-h-[600px]">
+                <div class="blob-container" style="border-radius:28px; overflow:hidden;">
+                    <div class="blob blob-selva-1"></div>
+                    <div class="blob blob-selva-2"></div>
+                </div>
+
+                <!-- Barra de pestañas -->
+                <div class="relative z-10 tab-bar">
+                    <div class="flex border-b border-white/07 bg-white/[0.03]">
+                        <button onclick="switchTab('chat')" id="tab-chat"
+                            class="flex-1 py-3.5 text-[11px] font-bold uppercase tracking-wider text-terracota-500 text-center transition-colors font-sans">
+                            La Abuela
+                        </button>
+                        <button onclick="switchTab('timeline')" id="tab-timeline"
+                            class="flex-1 py-3.5 text-[11px] font-bold uppercase tracking-wider text-stone-500 hover:text-stone-300 text-center transition-colors font-sans">
+                            Historia vs Mito
+                        </button>
+                        <button onclick="switchTab('drums')" id="tab-drums"
+                            class="flex-1 py-3.5 text-[11px] font-bold uppercase tracking-wider text-stone-500 hover:text-stone-300 text-center transition-colors font-sans">
+                            Tambores Ancestrales
+                        </button>
+                    </div>
+                    <div id="tab-indicator-bar" class="tab-indicator" style="left:0%; width:33.33%;"></div>
+                </div>
+
+                <div class="flex-grow flex flex-col p-4 relative z-10 overflow-hidden">
+
+                    <!-- PESTAÑA: CHAT -->
+                    <div id="content-chat" class="flex flex-col flex-grow h-full">
+                        <div class="flex items-center justify-between pb-3 mb-3">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-full flex items-center justify-center" style="background:rgba(191,90,54,0.15);border:1px solid rgba(191,90,54,0.2);">
+                                    <span class="text-base leading-none" style="margin-top:1px;">👵</span>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-extrabold uppercase tracking-widest text-stone-200 font-sans leading-tight">La Voz de la Memoria</p>
+                                    <p class="text-[10px] text-stone-500 font-sans">Anciana Cimarrona · Matuna</p>
+                                </div>
+                            </div>
+                            <span class="flex items-center gap-1.5 text-[10px] text-emerald-400 font-sans">
+                                <span class="status-dot" style="width:5px;height:5px;"></span> En línea
+                            </span>
+                        </div>
+                        <div class="divider-glow mb-3"></div>
+
+                        <div id="chat-history" class="flex-grow overflow-y-auto space-y-3 pr-0.5 mb-3" style="max-height:280px; min-height:140px;">
+                            <div class="chat-bubble-abuela p-3 max-w-[92%] font-sans text-sm text-stone-300 leading-relaxed">
+                                ¡Kumina, mi niño! Soy la voz de la memoria, una vieja cimarrona de la Matuna. Mis cansados ojos vieron el cepo, vieron el fuego y vieron la fuerza de Lumbala junto a la gran madre serpiente. Pregúntame sobre nuestro escape, el valor de nuestra piel, o cómo combatimos a los españoles en el corazón del monte.
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 mt-auto">
+                            <input type="text" id="chat-input"
+                                placeholder="Pregúntale a la abuela..."
+                                onkeydown="if(event.key==='Enter') handleChatSubmit(event)"
+                                class="glass-input flex-grow px-4 py-2.5 text-sm font-sans" />
+                            <button onclick="handleChatSubmit(event)" class="btn-primary px-4 py-2.5 text-white text-sm font-sans flex items-center justify-center">
+                                <i class="fa-solid fa-paper-plane text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PESTAÑA: TIMELINE -->
+                    <div id="content-timeline" class="hidden flex-col flex-grow h-full">
+                        <div class="flex items-center justify-between pb-3 mb-3">
+                            <h3 class="text-xs font-extrabold uppercase tracking-widest text-stone-200 font-sans flex items-center gap-2">
+                                <i class="fa-solid fa-timeline text-amber-500"></i> Historia Real vs. Fantasía
+                            </h3>
+                            <span class="text-[10px] text-stone-500 font-sans">Reparación Simbólica</span>
+                        </div>
+                        <div class="divider-glow mb-4"></div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 flex-grow mb-4">
+                            <div class="timeline-card p-4 flex flex-col">
+                                <span class="text-[10px] text-amber-500 font-bold uppercase tracking-wider flex items-center gap-1 mb-2 font-sans">
+                                    <i class="fa-solid fa-building-columns"></i> Hecho Real
+                                </span>
+                                <h4 id="timeline-real-title" class="text-sm font-bold text-stone-100 mb-2 font-serif">1603: La Fuga de Cartagena</h4>
+                                <p id="timeline-real-desc" class="text-xs text-stone-400 leading-relaxed font-sans flex-grow">
+                                    Benkos Biohó escapa de Cartagena junto a un grupo de 30 cimarrones. Se establecen en los pantanos inhóspitos de la Matuna para iniciar su gran lucha por la libertad.
+                                </p>
+                            </div>
+                            <div class="timeline-card timeline-card-game p-4 flex flex-col">
+                                <span class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-1 mb-2 font-sans">
+                                    <i class="fa-solid fa-gamepad"></i> Mito en el Juego
+                                </span>
+                                <h4 id="timeline-game-title" class="text-sm font-bold text-stone-100 mb-2 font-serif">Escena 3: El Pacto de Almas</h4>
+                                <p id="timeline-game-desc" class="text-xs text-stone-400 leading-relaxed font-sans flex-grow">
+                                    Lumbala huye de la hacienda durante el sismo de la Titanoboa y forja un pacto sagrado con la serpiente.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between mt-auto">
+                            <button onclick="prevTimelineStep()" class="btn-glass px-4 py-2 text-stone-300 text-xs font-sans flex items-center gap-1.5">
+                                <i class="fa-solid fa-chevron-left text-[10px]"></i> Anterior
+                            </button>
+                            <span id="timeline-step-indicator" class="text-xs font-mono text-stone-400 font-sans">Época 1 de 3</span>
+                            <button onclick="nextTimelineStep()" class="btn-glass px-4 py-2 text-stone-300 text-xs font-sans flex items-center gap-1.5">
+                                Siguiente <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PESTAÑA: TAMBORES -->
+                    <div id="content-drums" class="hidden flex-col flex-grow h-full justify-between">
+                        <div class="flex items-center justify-between pb-3 mb-2">
+                            <h3 class="text-xs font-extrabold uppercase tracking-widest text-stone-200 font-sans flex items-center gap-2">
+                                <i class="fa-solid fa-drum text-emerald-400"></i> Tambores Ancestrales
+                            </h3>
+                            <span id="drum-feedback-label" class="text-xs font-bold tracking-widest text-emerald-400 font-sans uppercase animate-pulse"></span>
+                        </div>
+                        <div class="divider-glow mb-4"></div>
+
+                        <div class="flex-grow flex flex-col items-center justify-center">
+                            <p class="text-xs font-sans text-stone-400 text-center mb-6">
+                                Toca los parches desde arriba para sentir el retumbar de la Matuna.
+                            </p>
+
+                            <div class="flex items-end justify-center gap-5 w-full">
+                                <!-- Llamador (Pequeño) -->
+                                <div class="flex flex-col items-center gap-2" onclick="handleDrumClick('llamador')">
+                                    <div class="drum-outer w-20 h-20"
+                                         style="background:radial-gradient(circle at 35% 35%, #7c5a3a, #3e2a1e); box-shadow: 0 8px 25px rgba(0,0,0,0.6), 0 0 0 3px #2b1f16, inset 0 2px 4px rgba(255,255,255,0.08);">
+                                        <div id="ripple-llamador" class="absolute inset-0 rounded-full bg-amber-400/25 opacity-0 pointer-events-none"></div>
+                                        <div class="w-14 h-14 rounded-full relative flex items-center justify-center"
+                                             style="background:radial-gradient(circle at 40% 35%, #f0d090, #c8a060); box-shadow: inset 0 2px 6px rgba(0,0,0,0.4);">
+                                            <div class="absolute w-2 h-2 rounded-full bg-[#2b1f16] -top-1 left-1/2 -translate-x-1/2"></div>
+                                            <div class="absolute w-2 h-2 rounded-full bg-[#2b1f16] -bottom-1 left-1/2 -translate-x-1/2"></div>
+                                            <div class="absolute w-2 h-2 rounded-full bg-[#2b1f16] -left-1 top-1/2 -translate-y-1/2"></div>
+                                            <div class="absolute w-2 h-2 rounded-full bg-[#2b1f16] -right-1 top-1/2 -translate-y-1/2"></div>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-bold text-amber-500 font-sans">Llamador</span>
+                                    <span class="text-[10px] text-stone-600 font-sans">Agudo</span>
+                                </div>
+
+                                <!-- Alegre (Mediano) -->
+                                <div class="flex flex-col items-center gap-2" onclick="handleDrumClick('alegre')">
+                                    <div class="drum-outer w-24 h-24"
+                                         style="background:radial-gradient(circle at 35% 35%, #6b4530, #3a2518); box-shadow: 0 10px 30px rgba(0,0,0,0.7), 0 0 0 4px #2b1f16, inset 0 2px 5px rgba(255,255,255,0.07);">
+                                        <div id="ripple-alegre" class="absolute inset-0 rounded-full bg-terracota-500/25 opacity-0 pointer-events-none"></div>
+                                        <div class="w-16 h-16 rounded-full relative flex items-center justify-center"
+                                             style="background:radial-gradient(circle at 40% 35%, #deb887, #b8936a); box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);">
+                                            <div class="absolute w-2.5 h-2.5 rounded-full bg-[#2b1f16] -top-1.5 left-1/2 -translate-x-1/2"></div>
+                                            <div class="absolute w-2.5 h-2.5 rounded-full bg-[#2b1f16] -bottom-1.5 left-1/2 -translate-x-1/2"></div>
+                                            <div class="absolute w-2.5 h-2.5 rounded-full bg-[#2b1f16] -left-1.5 top-1/2 -translate-y-1/2"></div>
+                                            <div class="absolute w-2.5 h-2.5 rounded-full bg-[#2b1f16] -right-1.5 top-1/2 -translate-y-1/2"></div>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-bold text-terracota-500 font-sans">Alegre</span>
+                                    <span class="text-[10px] text-stone-600 font-sans">Repique</span>
+                                </div>
+
+                                <!-- Tambora (Grande) -->
+                                <div class="flex flex-col items-center gap-2" onclick="handleDrumClick('tambora')">
+                                    <div class="drum-outer w-28 h-28"
+                                         style="background:radial-gradient(circle at 35% 35%, #4a3020, #1f1510); box-shadow: 0 12px 35px rgba(0,0,0,0.8), 0 0 0 4px #0f0a07, inset 0 2px 5px rgba(255,255,255,0.05);">
+                                        <div id="ripple-tambora" class="absolute inset-0 rounded-full bg-emerald-400/25 opacity-0 pointer-events-none"></div>
+                                        <div class="w-20 h-20 rounded-full relative flex items-center justify-center"
+                                             style="background:radial-gradient(circle at 40% 35%, #c4a87a, #a08055); box-shadow: inset 0 3px 10px rgba(0,0,0,0.6);">
+                                            <div class="absolute w-3 h-3 rounded-full bg-[#1f1510] -top-1.5 left-1/2 -translate-x-1/2"></div>
+                                            <div class="absolute w-3 h-3 rounded-full bg-[#1f1510] -bottom-1.5 left-1/2 -translate-x-1/2"></div>
+                                            <div class="absolute w-3 h-3 rounded-full bg-[#1f1510] -left-1.5 top-1/2 -translate-y-1/2"></div>
+                                            <div class="absolute w-3 h-3 rounded-full bg-[#1f1510] -right-1.5 top-1/2 -translate-y-1/2"></div>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-bold text-emerald-400 font-sans">Tambora</span>
+                                    <span class="text-[10px] text-stone-600 font-sans">Bajo</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 flex items-center gap-3">
+                                <div class="w-2 h-2 rounded-full bg-terracota-500" id="bpm-dot" style="transition: transform 0.1s, box-shadow 0.1s;"></div>
+                                <div class="flex gap-1" id="beat-bars">
+                                    <div class="w-1 rounded-full bg-stone-700" style="height:8px;"></div>
+                                    <div class="w-1 rounded-full bg-stone-700" style="height:12px;"></div>
+                                    <div class="w-1 rounded-full bg-stone-700" style="height:6px;"></div>
+                                    <div class="w-1 rounded-full bg-stone-700" style="height:14px;"></div>
+                                    <div class="w-1 rounded-full bg-stone-700" style="height:8px;"></div>
+                                    <div class="w-1 rounded-full bg-stone-700" style="height:10px;"></div>
+                                    <div class="w-1 rounded-full bg-stone-700" style="height:5px;"></div>
+                                    <div class="w-1 rounded-full bg-stone-700" style="height:16px;"></div>
+                                </div>
+                                <span class="text-[10px] text-stone-600 font-sans uppercase tracking-wider">Ritmo libre</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-white/05 px-6 py-4 mt-2 flex flex-col sm:flex-row justify-between items-center text-xs text-stone-600 gap-3 font-sans relative z-10"
+            style="background: rgba(6,3,4,0.5);">
+        <span>Sogno Studios 2026</span>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+    let currentSlide = 0;
+    const totalSlides = 7;
+    let isSpeaking = false;
+    let activeSpeaker = null;
+    let lumbalaResponseCycle = 0;
+    let timelineStep = 0;
+
+    const slideNarrationTexts = {
+        0: "Un proyecto de Sogno Studios que te lleva a revivir la historia del primer pueblo libre de América, título que ostenta San Basilio de Palenque, a 50 kilómetros al sureste de Cartagena. Este videojuego con cinemáticas 2D combina hechos reales con fantasía para sanar la brecha de la memoria sobre la abolición de la esclavitud.",
+        1: "El hito olvidado. ¿Por qué se habla tan poco de San Basilio de Palenque si fue el primer pueblo libre de América? A pesar del impacto que marcó la resistencia liderada por Benkos Biohó a inicios del siglo XVII, esta comunidad sigue estando poco difundida.",
+        2: "Lumbala. Una niña afrodescendiente albina vendida como un objeto exótico a un noble español en Cartagena de Indias. Su condición de albinismo explora la doble marginalización por raza y diferencia física.",
+        3: "La madre protectora. Tras un año de encierro colonial, Lumbala usa la distracción del ataque de la madre como escape. En medio de la demolición provocada por la colosal madre para recuperar su descendencia, Lumbala decide no irse sin sacar los huevos de Titanoboa del derrumbe inminente.",
+        4: "Crianza y alianza. Tras 9 años junto a la madre en el bosque, Lumbala atestigua la huida cimarrona acechada por un pavoroso incendio forestal.",
+        5: "La liberación. Gameplay de lucha: asalta los campamentos, mata a los usurpadores, recupera las llaves y abre las celdas para sacar a los encarcelados. La llamaron Lumbala, la luz del pueblo.",
+        6: "Diseño e inmersión en Realidad Virtual. Audio posicional en tres dimensiones, ecosistemas vivos con partículas e iluminación volumétrica, sigilo activo detectando tu propia respiración y optimización técnica avanzada para Meta Quest 2."
+    };
+
+    function renderDots() {
+        const c = document.getElementById('slide-dots');
+        if (!c) return;
+        c.innerHTML = '';
+        for (let i = 0; i < totalSlides; i++) {
+            const d = document.createElement('div');
+            d.className = `h-1.5 rounded-full transition-all duration-300 ${i === currentSlide
+                ? 'w-5 slide-dot-active' : 'w-1.5 slide-dot-inactive'}`;
+            c.appendChild(d);
+        }
+    }
+    function updateSlides() {
+        for (let i = 0; i < totalSlides; i++) {
+            const el = document.getElementById(`slide-${i}`);
+            if (el) {
+                el.classList.toggle('slide-hidden', i !== currentSlide);
+                el.classList.toggle('slide-active', i === currentSlide);
+            }
+        }
+        document.getElementById('slide-indicator').innerText =
+            `${String(currentSlide+1).padStart(2,'0')} / ${String(totalSlides).padStart(2,'0')}`;
+        renderDots();
+        stopSpeech();
+    }
+    function nextSlide() { if (currentSlide < totalSlides-1) { currentSlide++; updateSlides(); } }
+    function prevSlide() { if (currentSlide > 0) { currentSlide--; updateSlides(); } }
+
+    function setupSwipe() {
+        const w = document.getElementById('deck-wrapper');
+        if (!w) return;
+        let sx = 0;
+        w.addEventListener('touchstart', e => { sx = e.changedTouches[0].screenX; }, { passive:true });
+        w.addEventListener('touchend', e => {
+            const dx = e.changedTouches[0].screenX - sx;
+            if (dx < -50) nextSlide();
+            else if (dx > 50) prevSlide();
+        }, { passive:true });
+    }
+
+    const tabMap = { chat:0, timeline:1, drums:2 };
+    function switchTab(id) {
+        ['chat','timeline','drums'].forEach((t,i) => {
+            const btn = document.getElementById(`tab-${t}`);
+            const content = document.getElementById(`content-${t}`);
+            if (!btn || !content) return;
+            const active = t === id;
+            if (active) {
+                btn.classList.add('text-terracota-500');
+                btn.classList.remove('text-stone-500', 'hover:text-stone-300');
+                content.classList.remove('hidden');
+                content.style.display = 'flex';
+            } else {
+                btn.classList.remove('text-terracota-500');
+                btn.classList.add('text-stone-500', 'hover:text-stone-300');
+                content.classList.add('hidden');
+                content.style.display = 'none';
+            }
+        });
+        const bar = document.getElementById('tab-indicator-bar');
+        if (bar) {
+            const idx = tabMap[id];
+            bar.style.left = (idx * 33.33) + '%';
+            bar.style.width = '33.33%';
+            if (id === 'chat') bar.style.background = '#BF5A36';
+            else if (id === 'timeline') bar.style.background = '#f59e0b';
+            else bar.style.background = '#34d399';
+        }
+    }
+
+    // WEB AUDIO API - PERCUSIÓN DE ALTA GANANCIA (CON MAKEUP GAIN +200%)
+    function playDrum(type) {
+        if (!window.AudioContext && !window.webkitAudioContext) return;
+        const actx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = actx.currentTime;
+
+        // Compresor dinámico de audio para prevenir distorsiones acústicas
+        const compressor = actx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-12, now);
+        compressor.knee.setValueAtTime(30, now);
+        compressor.ratio.setValueAtTime(12, now);
+        compressor.attack.setValueAtTime(0.003, now);
+        compressor.release.setValueAtTime(0.08, now);
+
+        // NODO DE MAKEUP GAIN (+200% DE POTENCIA ADICIONAL / MULTIPLICADOR 3.0X)
+        const makeupGain = actx.createGain();
+        makeupGain.gain.setValueAtTime(3.0, now); 
+
+        compressor.connect(makeupGain);
+        makeupGain.connect(actx.destination);
+
+        const osc = actx.createOscillator();
+        const gain = actx.createGain();
+        osc.connect(gain);
+        gain.connect(compressor);
+
+        if (type === 'llamador') {
+            osc.type = 'triangle';
+            // Tono agudo y cortante de alta ganancia
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(150, now + 0.12);
+            gain.gain.setValueAtTime(6.6, now); // 2.2 * 3.0
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.start(now); osc.stop(now + 0.12);
+        } else if (type === 'alegre') {
+            osc.type = 'triangle'; // Onda triangular para timbre de madera y cuero
+            osc.frequency.setValueAtTime(185, now);
+            osc.frequency.exponentialRampToValueAtTime(45, now + 0.22);
+            gain.gain.setValueAtTime(8.4, now); // 2.8 * 3.0
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now); osc.stop(now + 0.22);
+        } else {
+            // Tambora (Bajo profundo con máxima potencia)
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(95, now);
+            osc.frequency.exponentialRampToValueAtTime(30, now + 0.45);
+            gain.gain.setValueAtTime(11.4, now); // 3.8 * 3.0
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc.start(now); osc.stop(now + 0.45);
+        }
+    }
+
+    function handleDrumClick(type) {
+        playDrum(type);
+        const ripple = document.getElementById(`ripple-${type}`);
+        if (ripple) {
+            ripple.classList.remove('drum-ripple-anim');
+            void ripple.offsetWidth;
+            ripple.classList.add('drum-ripple-anim');
+        }
+        const dot = document.getElementById('bpm-dot');
+        const colors = { llamador:'#f59e0b', alegre:'#BF5A36', tambora:'#34d399' };
+        if (dot) {
+            dot.style.background = colors[type];
+            dot.style.transform = 'scale(1.8)';
+            dot.style.boxShadow = `0 0 12px ${colors[type]}`;
+            setTimeout(() => { dot.style.transform = 'scale(1)'; dot.style.boxShadow = ''; }, 150);
+        }
+        animateBars(type);
+        const labels = { llamador:'¡Golpe Llamador!', alegre:'¡Repique Alegre!', tambora:'¡Bajo Tambora!' };
+        const lbl = document.getElementById('drum-feedback-label');
+        if (lbl) {
+            lbl.innerText = labels[type];
+            lbl.style.color = colors[type];
+        }
+    }
+
+    function animateBars(type) {
+        const barContainer = document.getElementById('beat-bars');
+        if (!barContainer) return;
+        const bars = barContainer.children;
+        const heightMap = { llamador:[6,14,8,10,4,12,7,9], alegre:[10,6,14,8,12,4,16,7], tambora:[16,10,8,14,6,12,4,9] };
+        const colors = { llamador:'#f59e0b', alegre:'#BF5A36', tambora:'#34d399' };
+        Array.from(bars).forEach((b,i) => {
+            b.style.height = heightMap[type][i] + 'px';
+            b.style.background = colors[type];
+            b.style.transition = 'height 0.12s ease, background 0.15s';
+            setTimeout(() => { b.style.height = '6px'; b.style.background = '#374151'; }, 400);
+        });
+    }
+
+    // PARTÍCULAS
+    class Spark {
+        constructor(w,h) {
+            this.x=Math.random()*w; this.y=Math.random()*h;
+            this.size=Math.random()*2.2+0.6;
+            this.vy=-(Math.random()*0.4+0.12); this.vx=(Math.random()-0.5)*0.25;
+            this.alpha=Math.random()*0.45+0.25; this.decay=Math.random()*0.0011+0.0005;
+            this.color=Math.random()>0.45?'255,92,0':'255,195,0';
+        }
+        update(w,h) {
+            this.x+=this.vx; this.y+=this.vy; this.alpha-=this.decay;
+            if(this.alpha<=0||this.y<0){this.x=Math.random()*w;this.y=h+8;this.alpha=Math.random()*0.45+0.25;}
+        }
+        draw(ctx) { ctx.fillStyle=`rgba(${this.color},${this.alpha})`; ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill(); }
+    }
+    let particles=[],pCanvas,pCtx;
+    function initParticles() {
+        pCanvas=document.getElementById('ambient-particles');
+        if (!pCanvas) return;
+        pCtx=pCanvas.getContext('2d');
+        const resize=()=>{pCanvas.width=window.innerWidth;pCanvas.height=window.innerHeight;};
+        resize(); window.addEventListener('resize',resize);
+        for(let i=0;i<40;i++) particles.push(new Spark(pCanvas.width,pCanvas.height));
+        (function loop(){pCtx.clearRect(0,0,pCanvas.width,pCanvas.height);particles.forEach(p=>{p.update(pCanvas.width,pCanvas.height);p.draw(pCtx);});requestAnimationFrame(loop);})();
+    }
+
+    // CHAT DIRECTO LOCAL
+    function appendMsg(who, text, cls) {
+        const h = document.getElementById('chat-history');
+        if (!h) return;
+        const d = document.createElement('div');
+        d.className = `${cls} p-3 max-w-[90%] font-sans text-sm text-stone-200 leading-relaxed`;
+        d.innerHTML = `<p class="text-[9px] uppercase tracking-widest mb-1 opacity-50 font-bold">${who}</p><p>${text}</p>`;
+        h.appendChild(d); h.scrollTop = h.scrollHeight;
+    }
+
+    function handleChatSubmit(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        const input = document.getElementById('chat-input');
+        if (!input) return;
+        const text = input.value.trim();
+        if (!text) return;
+        appendMsg('Tú', text, 'chat-bubble-user ml-auto');
+        input.value = '';
+        const h = document.getElementById('chat-history');
+        if (!h) return;
+        const ld = document.createElement('div');
+        const ldId = 'ld-' + Date.now();
+        ld.id = ldId;
+        ld.className = 'flex items-center gap-2 text-stone-500 text-xs font-sans p-2';
+        ld.innerHTML = '<i class="fa-solid fa-circle-notch animate-spin text-emerald-500 text-[10px]"></i> La Voz de la Memoria está recordando...';
+        h.appendChild(ld); h.scrollTop = h.scrollHeight;
+        setTimeout(() => {
+            document.getElementById(ldId)?.remove();
+            let resp = "Mis cansados ojos han visto mucho, pero no comprendo del todo esa palabra, mi niño. Lo que sí sé es que en el monte cada suspiro cuenta.";
+            const low = text.toLowerCase();
+            if (low.includes("lumbala") || low.includes("quién es") || low.includes("quien es")) {
+                resp = lumbalaStories[lumbalaResponseCycle];
+                lumbalaResponseCycle = (lumbalaResponseCycle + 1) % lumbalaStories.length;
+            } else {
+                for (const key in simulatorAnswers) {
+                    if (low.includes(key)) { resp = simulatorAnswers[key]; break; }
+                }
+            }
+            appendMsg('La Voz de la Memoria', resp, 'chat-bubble-abuela');
+        }, 900);
+    }
+
+    window.onload = () => {
+        renderDots(); setupSwipe(); renderTimeline(); initParticles(); switchTab('chat');
+    };
+    </script>
+</body>
+</html>
